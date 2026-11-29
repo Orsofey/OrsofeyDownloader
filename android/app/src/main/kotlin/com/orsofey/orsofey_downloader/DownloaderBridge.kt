@@ -282,7 +282,7 @@ class DownloaderBridge(
         mainHandler.post {
             eventSink?.success(mapOf("taskId" to taskId, "stage" to "processing"))
         }
-        val finalOutput = ensureMergedOutput(output, directory)
+        val finalOutput = ensureMergedOutput(output, directory, url)
         if (!useSaf && !File(finalOutput).exists()) {
             throw IllegalStateException("Итоговый файл не найден: $finalOutput")
         }
@@ -377,7 +377,32 @@ class DownloaderBridge(
         return directory
     }
 
-    private fun ensureMergedOutput(output: String, directory: File): String {
+    private fun findMediaById(directory: File, url: String): String? {
+        val videoId = videoIdFromUrl(url)
+        if (videoId.isBlank()) return null
+        return directory.listFiles()
+            ?.filter { candidate ->
+                candidate.isFile &&
+                    candidate.name.contains(videoId) &&
+                    candidate.extension.lowercase() in MEDIA_EXTENSIONS &&
+                    candidate.length() > 0
+            }
+            ?.maxByOrNull { it.lastModified() }
+            ?.absolutePath
+    }
+
+    private fun videoIdFromUrl(url: String): String {
+        val uri = Uri.parse(url)
+        val youtubeId = uri.getQueryParameter("v")
+        if (!youtubeId.isNullOrBlank()) return youtubeId
+        val vk = Regex("(?:video|clip)(-?\\d+_\\d+)").find(url)
+        if (vk != null) return vk.groupValues[1]
+        val tiktok = Regex("/(\\d{8,})").find(uri.path.orEmpty())
+        if (tiktok != null) return tiktok.groupValues[1]
+        return uri.pathSegments.lastOrNull().orEmpty()
+    }
+
+    private fun ensureMergedOutput(output: String, directory: File, url: String): String {
         if (output.isBlank()) return output
         val outputFile = File(output)
         val baseName = outputFile.nameWithoutExtension.substringBefore(".fdash_sep-")
@@ -391,10 +416,10 @@ class DownloaderBridge(
             }
         }
         if (video == null) {
-            if (!outputFile.exists()) {
-                throw IllegalStateException("Итоговый файл не найден: $output")
-            }
-            return output
+            if (outputFile.exists()) return output
+            val recovered = findMediaById(directory, url)
+            if (recovered != null) return recovered
+            throw IllegalStateException("Итоговый файл не найден: $output")
         }
         val audio = directory.listFiles()?.firstOrNull { candidate ->
             candidate.isFile &&

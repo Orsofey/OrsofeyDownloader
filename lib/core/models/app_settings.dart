@@ -3,6 +3,7 @@ import 'media_info.dart';
 class AppSettings {
   const AppSettings({
     this.downloadDirectory = '',
+    this.askForDownloadDirectory = false,
     this.defaultKind = DownloadKind.video,
     this.defaultQuality = 1080,
     this.videoContainer = 'mp4',
@@ -19,6 +20,7 @@ class AppSettings {
   });
 
   final String downloadDirectory;
+  final bool askForDownloadDirectory;
   final DownloadKind defaultKind;
   final int defaultQuality;
   final String videoContainer;
@@ -35,6 +37,7 @@ class AppSettings {
 
   AppSettings copyWith({
     String? downloadDirectory,
+    bool? askForDownloadDirectory,
     DownloadKind? defaultKind,
     int? defaultQuality,
     String? videoContainer,
@@ -51,6 +54,8 @@ class AppSettings {
   }) {
     return AppSettings(
       downloadDirectory: downloadDirectory ?? this.downloadDirectory,
+      askForDownloadDirectory:
+          askForDownloadDirectory ?? this.askForDownloadDirectory,
       defaultKind: defaultKind ?? this.defaultKind,
       defaultQuality: defaultQuality ?? this.defaultQuality,
       videoContainer: videoContainer ?? this.videoContainer,
@@ -69,6 +74,7 @@ class AppSettings {
 
   Map<String, dynamic> toJson() => {
     'downloadDirectory': downloadDirectory,
+    'askForDownloadDirectory': askForDownloadDirectory,
     'defaultKind': defaultKind.name,
     'defaultQuality': defaultQuality,
     'videoContainer': videoContainer,
@@ -87,6 +93,7 @@ class AppSettings {
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
       downloadDirectory: json['downloadDirectory']?.toString() ?? '',
+      askForDownloadDirectory: json['askForDownloadDirectory'] == true,
       defaultKind: DownloadKind.fromName(json['defaultKind']?.toString()),
       defaultQuality: (json['defaultQuality'] as num?)?.toInt() ?? 1080,
       videoContainer: json['videoContainer']?.toString() ?? 'mp4',

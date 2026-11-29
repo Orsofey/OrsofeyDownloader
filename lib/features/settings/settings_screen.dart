@@ -144,7 +144,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: OutlinedButton.icon(
               onPressed: controller.chooseDownloadDirectory,
               icon: const Icon(Icons.drive_file_move_outline),
-              label: const Text('Выбрать папку'),
+              label: const Text('Выбрать папку по умолчанию'),
+            ),
+          ),
+          SwitchListTile.adaptive(
+            value: settings.askForDownloadDirectory,
+            onChanged: (value) => controller.updateSettings(
+              settings.copyWith(askForDownloadDirectory: value),
+            ),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Спрашивать папку перед каждой загрузкой'),
+            subtitle: const Text(
+              'Или всегда используйте папку по умолчанию, не спрашивая',
             ),
           ),
         ],
@@ -647,7 +658,7 @@ class _AboutCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Версия 1.0.1 · GPL-3.0\nСкачивайте только материалы, которые имеете право сохранять.',
+                  'Версия 1.0.2 · GPL-3.0\nСкачивайте только материалы, которые имеете право сохранять.',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: Colors.white.withValues(alpha: 0.64)),
                 ),

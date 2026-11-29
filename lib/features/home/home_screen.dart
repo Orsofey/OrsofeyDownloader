@@ -27,6 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late bool _writeSubtitles;
   late bool _autoSubtitles;
   late bool _embedSubtitles;
+  String? _taskDirectory;
 
   @override
   void didChangeDependencies() {
@@ -460,9 +461,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    controller.settings.downloadDirectory.isEmpty
-                        ? 'Папка будет выбрана автоматически'
-                        : controller.settings.downloadDirectory,
+                    _taskDirectory ??
+                        (controller.settings.askForDownloadDirectory
+                            ? 'Папка будет запрошена при загрузке'
+                            : controller.settings.downloadDirectory.isEmpty
+                            ? 'Папка будет выбрана автоматически'
+                            : controller.settings.downloadDirectory),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -470,6 +474,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _chooseTaskDirectory(controller),
+                  icon: const Icon(Icons.folder_open_rounded, size: 18),
+                  label: const Text('Изменить'),
                 ),
               ],
             ),
@@ -544,9 +553,22 @@ class _HomeScreenState extends State<HomeScreen> {
     await AppScope.of(context).analyze(_linkController.text);
   }
 
+  Future<void> _chooseTaskDirectory(AppController controller) async {
+    final directory = await controller.chooseDownloadDirectory(persist: false);
+    if (directory != null && mounted) {
+      setState(() => _taskDirectory = directory);
+    }
+  }
+
   Future<void> _enqueue(AppController controller) async {
     FocusScope.of(context).unfocus();
+    var directory = _taskDirectory;
+    if (controller.settings.askForDownloadDirectory) {
+      directory = await controller.chooseDownloadDirectory(persist: false);
+      if (directory == null) return;
+    }
     final created = await controller.enqueue(
+      downloadDirectory: directory,
       kind: _kind,
       quality: _quality,
       container: _container,

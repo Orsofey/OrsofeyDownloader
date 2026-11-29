@@ -102,6 +102,7 @@ class DownloadTask {
     required this.container,
     required this.audioBitrate,
     required this.createdAt,
+    this.downloadDirectory = '',
     this.thumbnailUrl,
     this.uploader,
     this.duration,
@@ -132,6 +133,7 @@ class DownloadTask {
   final String container;
   final int audioBitrate;
   final DateTime createdAt;
+  final String downloadDirectory;
   final String? thumbnailUrl;
   final String? uploader;
   final num? duration;
@@ -188,6 +190,7 @@ class DownloadTask {
       container: container,
       audioBitrate: audioBitrate,
       createdAt: createdAt,
+      downloadDirectory: downloadDirectory,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       uploader: uploader ?? this.uploader,
       duration: duration ?? this.duration,
@@ -220,6 +223,7 @@ class DownloadTask {
     'container': container,
     'audioBitrate': audioBitrate,
     'createdAt': createdAt.toIso8601String(),
+    'downloadDirectory': downloadDirectory,
     'thumbnailUrl': thumbnailUrl,
     'uploader': uploader,
     'duration': duration,
@@ -254,6 +258,7 @@ class DownloadTask {
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
+      downloadDirectory: json['downloadDirectory']?.toString() ?? '',
       thumbnailUrl: json['thumbnailUrl']?.toString(),
       uploader: json['uploader']?.toString(),
       duration: json['duration'] as num?,

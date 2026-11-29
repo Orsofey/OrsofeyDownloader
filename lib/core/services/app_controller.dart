@@ -161,6 +161,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<List<DownloadTask>> enqueue({
+    String? downloadDirectory,
     required DownloadKind kind,
     required int quality,
     required String container,
@@ -179,7 +180,7 @@ class AppController extends ChangeNotifier {
       return const [];
     }
 
-    await _resolvedDirectory();
+    final directory = downloadDirectory ?? await _resolvedDirectory();
     final now = DateTime.now();
     final created = <DownloadTask>[];
 
@@ -199,6 +200,7 @@ class AppController extends ChangeNotifier {
             container: container,
             audioBitrate: audioBitrate,
             createdAt: now,
+            downloadDirectory: directory,
             thumbnailUrl: entry.thumbnailUrl,
             uploader: info.uploader,
             duration: entry.duration,
@@ -224,6 +226,7 @@ class AppController extends ChangeNotifier {
           container: container,
           audioBitrate: audioBitrate,
           createdAt: now,
+          downloadDirectory: directory,
           thumbnailUrl: info.thumbnailUrl,
           uploader: info.uploader,
           duration: info.duration,
@@ -336,13 +339,15 @@ class AppController extends ChangeNotifier {
     _pump();
   }
 
-  Future<String?> chooseDownloadDirectory() async {
+  Future<String?> chooseDownloadDirectory({bool persist = true}) async {
     try {
       final result = await FilePickerHelper.pickDirectory(
         settings.downloadDirectory,
       );
       if (result == null || result.isEmpty) return null;
-      await updateSettings(settings.copyWith(downloadDirectory: result));
+      if (persist) {
+        await updateSettings(settings.copyWith(downloadDirectory: result));
+      }
       return result;
     } on Object catch (error) {
       actionMessage = 'Не удалось выбрать папку: $error';
@@ -460,7 +465,9 @@ class AppController extends ChangeNotifier {
       final job = DownloadJob(
         taskId: task.id,
         url: task.url,
-        directory: await _resolvedDirectory(),
+        directory: task.downloadDirectory.isNotEmpty
+            ? task.downloadDirectory
+            : await _resolvedDirectory(),
         kind: task.kind,
         quality: task.quality,
         container: task.container,

@@ -295,6 +295,9 @@ class YtDlpEngine implements DownloadEngine {
       final details = errors.join('\n').trim();
       throw DownloadException(friendlyEngineError(details), details);
     }
+    if (outputFile.isNotEmpty && !await File(outputFile).exists()) {
+      outputFile = '';
+    }
     if (outputFile.isEmpty) {
       outputFile = await _findNewestMediaFile(directory, startedAt, job.url);
     }

@@ -18,6 +18,7 @@ class _MemoryStore extends LocalStore {
 
 class _FakeEngine implements DownloadEngine {
   bool playlist = false;
+  String? lastDirectory;
 
   @override
   Future<EngineStatus> getStatus() async =>
@@ -51,6 +52,7 @@ class _FakeEngine implements DownloadEngine {
     DownloadJob job, {
     required void Function(DownloadProgress progress) onProgress,
   }) async {
+    lastDirectory = job.directory;
     onProgress(const DownloadProgress(fraction: 0.5));
     onProgress(const DownloadProgress(fraction: 1));
     return 'downloads/${job.taskId}.mp4';
@@ -154,5 +156,29 @@ void main() {
     expect(retried.error, isNull);
     expect(retried.speed, isNull);
     expect(retried.etaSeconds, isNull);
+  });
+
+  test('папка конкретной загрузки передаётся в движок', () async {
+    final engine = _FakeEngine();
+    final controller = _controller(engine);
+    await controller.initialize();
+    await controller.analyze('https://youtu.be/abc');
+
+    await controller.enqueue(
+      downloadDirectory: 'custom_directory',
+      kind: DownloadKind.video,
+      quality: 1080,
+      container: 'mp4',
+      audioBitrate: 192,
+      thumbnailMode: ThumbnailMode.none,
+      writeSubtitles: false,
+      autoSubtitles: false,
+      embedSubtitles: false,
+      subtitleLanguages: 'ru,en',
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(engine.lastDirectory, 'custom_directory');
+    expect(controller.tasks.single.downloadDirectory, 'custom_directory');
   });
 }
