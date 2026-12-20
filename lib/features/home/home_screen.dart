@@ -612,7 +612,7 @@ class _QualityLabel extends StatelessWidget {
           Text(
             '≈ ${formatBytes(size)}',
             style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(fontSize: 9, letterSpacing: 0),
+                ?.copyWith(fontSize: 12, letterSpacing: 0),
           ),
       ],
     );
